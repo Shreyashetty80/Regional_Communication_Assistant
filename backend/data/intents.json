@@ -1,3 +1,4 @@
+
 {
   "intents": [
     {
@@ -21,11 +22,9 @@
       "responses": {
         "en": ["Hello! How can I help you?"],
         "kn": ["ನಮಸ್ಕಾರ! ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?"],
-        "tcy": ["Solmelu! Yan enkanchana help mpal?"],
-      
+        "tcy": ["Solmelu! Yan enkanchana help mpal?"]
       }
     },
-
     {
       "tag": "farewell",
       "patterns": [
@@ -45,11 +44,9 @@
       "responses": {
         "en": ["Goodbye! Have a great day."],
         "kn": ["ವಿದಾಯ! ಒಳ್ಳೆಯ ದಿನವಾಗಲಿ."],
-        "tcy": ["Poy! Dada olle dina irle."],
-        
+        "tcy": ["Poy! Dada olle dina irle."]
       }
     },
-
     {
       "tag": "thanks",
       "patterns": [
@@ -66,11 +63,9 @@
       "responses": {
         "en": ["You're welcome! I'm happy to help."],
         "kn": ["ಪರವಾಗಿಲ್ಲ! ಸಹಾಯ ಮಾಡಲು ಸಂತೋಷವಾಗಿದೆ."],
-        "tcy": ["Parvagilla! Yan help malpoduku santhosha."],
-        
+        "tcy": ["Parvagilla! Yan help malpoduku santhosha."]
       }
     },
-
     {
       "tag": "help",
       "patterns": [
@@ -87,11 +82,9 @@
       "responses": {
         "en": ["I can answer questions, understand context, and communicate in regional languages."],
         "kn": ["ನಾನು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಹುದು, ಹಿಂದಿನ ಸಂಭಾಷಣೆಯ ಸಂದರ್ಭವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು ಮತ್ತು ಪ್ರಾದೇಶಿಕ ಭಾಷೆಗಳಲ್ಲಿ ಸಂವಹನ ಮಾಡಬಹುದು."],
-        "tcy": ["Yan questionsge answer malpodu, context artha malpodu mattu regional languagesd communication malpodu."],
-      
+        "tcy": ["Yan questionsge answer malpodu, context artha malpodu mattu regional languagesd communication malpodu."]
       }
     },
-
     {
       "tag": "bus_timing",
       "patterns": [
@@ -111,11 +104,9 @@
       "responses": {
         "en": ["The next bus is at 10:30."],
         "kn": ["ಮುಂದಿನ ಬಸ್ 10:30 ಕ್ಕೆ ಇದೆ."],
-        "tcy": ["Mundina bus 10:30 gunde."],
-      
+        "tcy": ["Mundina bus 10:30 gunde."]
       }
     },
-
     {
       "tag": "education",
       "patterns": [
@@ -133,11 +124,9 @@
       "responses": {
         "en": ["Education is the process of gaining knowledge, skills, values, and understanding."],
         "kn": ["ಶಿಕ್ಷಣವು ಜ್ಞಾನ, ಕೌಶಲ್ಯ, ಮೌಲ್ಯಗಳು ಮತ್ತು ತಿಳುವಳಿಕೆಯನ್ನು ಪಡೆಯುವ ಪ್ರಕ್ರಿಯೆಯಾಗಿದೆ."],
-        "tcy": ["Shikshana andre jnana, kaushalya mattu artha kalpuna padeyondu process."],
-        
+        "tcy": ["Shikshana andre jnana, kaushalya mattu artha kalpuna padeyondu process."]
       }
     },
-
     {
       "tag": "college",
       "patterns": [
@@ -155,11 +144,9 @@
       "responses": {
         "en": ["I can provide college-related information when it is available in my knowledge or project data."],
         "kn": ["ನನ್ನ ಜ್ಞಾನ ಅಥವಾ ಪ್ರಾಜೆಕ್ಟ್ ಡೇಟಾದಲ್ಲಿ ಲಭ್ಯವಿರುವ ಕಾಲೇಜು ಸಂಬಂಧಿತ ಮಾಹಿತಿಯನ್ನು ನೀಡಬಹುದು."],
-        "tcy": ["Project data athava knowledge d college related information iddare yan adu provide malpodu."],
-        
+        "tcy": ["Project data athava knowledge d college related information iddare yan adu provide malpodu."]
       }
     },
-
     {
       "tag": "technology",
       "patterns": [
@@ -182,11 +169,9 @@
       "responses": {
         "en": ["Technology is the practical use of scientific knowledge to solve problems and perform tasks."],
         "kn": ["ತಂತ್ರಜ್ಞಾನವು ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಹರಿಸಲು ಮತ್ತು ಕಾರ್ಯಗಳನ್ನು ನಿರ್ವಹಿಸಲು ವೈಜ್ಞಾನಿಕ ಜ್ಞಾನವನ್ನು ಬಳಸುವ ವಿಧಾನವಾಗಿದೆ."],
-        "tcy": ["Technology andre scientific knowledge practical agi use malpodu problems solve malpod."],
-        
+        "tcy": ["Technology andre scientific knowledge practical agi use malpodu problems solve malpod."]
       }
     },
-
     {
       "tag": "weather",
       "patterns": [
@@ -204,11 +189,9 @@
       "responses": {
         "en": ["I can provide weather information when a live weather service is connected."],
         "kn": ["ಲೈವ್ ಹವಾಮಾನ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿದಾಗ ನೈಜ ಸಮಯದ ಹವಾಮಾನ ಮಾಹಿತಿಯನ್ನು ನೀಡಬಹುದು."],
-        "tcy": ["Live weather service connect malpina actual weather information provide malpodu."],
-        
+        "tcy": ["Live weather service connect malpina actual weather information provide malpodu."]
       }
     },
-
     {
       "tag": "general_knowledge",
       "patterns": [
@@ -228,11 +211,9 @@
       "responses": {
         "en": ["I can answer general knowledge questions using the information available to the assistant."],
         "kn": ["ಸಹಾಯಕದಲ್ಲಿ ಲಭ್ಯವಿರುವ ಮಾಹಿತಿಯನ್ನು ಬಳಸಿಕೊಂಡು ಸಾಮಾನ್ಯ ಜ್ಞಾನ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಹುದು."],
-        "tcy": ["Assistant d available information use malpod general knowledge questionsge answer malpodu."],
-        
+        "tcy": ["Assistant d available information use malpod general knowledge questionsge answer malpodu."]
       }
     },
-
     {
       "tag": "location",
       "patterns": [
@@ -254,11 +235,9 @@
       "responses": {
         "en": ["I can provide location-related information when the required place information is available."],
         "kn": ["ಅಗತ್ಯವಿರುವ ಸ್ಥಳದ ಮಾಹಿತಿ ಲಭ್ಯವಿದ್ದರೆ ಸ್ಥಳಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಮಾಹಿತಿಯನ್ನು ನೀಡಬಹುದು."],
-        "tcy": ["Required place information iddare location related information provide malpodu."],
-        
+        "tcy": ["Required place information iddare location related information provide malpodu."]
       }
     },
-
     {
       "tag": "capabilities",
       "patterns": [
@@ -276,8 +255,7 @@
       "responses": {
         "en": ["I can communicate in multiple languages, understand conversation context, answer supported questions, and process voice input."],
         "kn": ["ನಾನು ಹಲವು ಭಾಷೆಗಳಲ್ಲಿ ಸಂವಹನ ಮಾಡಬಹುದು, ಸಂಭಾಷಣೆಯ ಸಂದರ್ಭವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಹುದು, ಬೆಂಬಲಿತ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಹುದು ಮತ್ತು ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಅನ್ನು ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಬಹುದು."],
-        "tcy": ["Yan multiple languagesd communication malpodu, context artha malpodu, supported questionsge answer malpodu mattu voice input process malpodu."],
-        
+        "tcy": ["Yan multiple languagesd communication malpodu, context artha malpodu, supported questionsge answer malpodu mattu voice input process malpodu."]
       }
     }
   ]

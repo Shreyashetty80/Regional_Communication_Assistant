@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import VoiceButton from "../components/VoiceButton";
 
@@ -29,20 +29,36 @@ function Chat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState("idle");
 
-  // Load the selected language's conversation history.
+  // Prevent old history requests from restoring messages after deletion.
+  const historyRequestId = useRef(0);
+
+  // ============================================================
+  // LOAD SELECTED LANGUAGE HISTORY
+  // ============================================================
+
   useEffect(() => {
     setMessages([]);
     loadChatHistory();
   }, [userId, selectedLanguage]);
 
+  // ============================================================
+  // LOAD CHAT HISTORY
+  // ============================================================
+
   const loadChatHistory = async () => {
+    if (deleting) return;
+
+    const requestId = ++historyRequestId.current;
+
     try {
       setHistoryLoading(true);
 
       const response = await fetch(
-  `${API_URL}/history/${userId}?language=${selectedLanguage}`
-);
+        `${API_URL}/history/${encodeURIComponent(userId)}?language=${encodeURIComponent(selectedLanguage)}`
+      );
 
       if (!response.ok) {
         throw new Error("Failed to load chat history");
@@ -51,11 +67,8 @@ function Chat() {
       const data = await response.json();
       const allHistory = data.history || [];
 
-      // Display only records matching this language.
       const filteredHistory = allHistory.filter((item) => {
-        const itemLanguage =
-          item.language || item.language_code;
-
+        const itemLanguage = item.language || item.language_code;
         return itemLanguage === selectedLanguage;
       });
 
@@ -73,17 +86,26 @@ function Chat() {
         });
       });
 
-      setMessages(formattedMessages);
+      // Apply only the latest history request.
+      if (requestId === historyRequestId.current) {
+        setMessages(formattedMessages);
+      }
+
     } catch (error) {
       console.error("Chat history error:", error);
     } finally {
-      setHistoryLoading(false);
+      if (requestId === historyRequestId.current) {
+        setHistoryLoading(false);
+      }
     }
   };
 
-  // Send a message.
+  // ============================================================
+  // SEND TEXT MESSAGE
+  // ============================================================
+
   const sendMessage = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || deleting) return;
 
     const userMessage = input.trim();
 
@@ -123,6 +145,7 @@ function Chat() {
             "Sorry, I could not generate a response.",
         },
       ]);
+
     } catch (error) {
       console.error("Chat error:", error);
 
@@ -139,7 +162,10 @@ function Chat() {
     }
   };
 
-  // Handle voice responses.
+  // ============================================================
+  // HANDLE VOICE RESPONSES
+  // ============================================================
+
   const handleVoiceResult = (data) => {
     setMessages((previous) => [
       ...previous,
@@ -156,7 +182,18 @@ function Chat() {
     ]);
   };
 
-  // Press Enter to send.
+  // ============================================================
+  // HANDLE VOICE SCREEN STATE
+  // ============================================================
+
+  const handleVoiceStateChange = (status) => {
+    setVoiceStatus(status);
+  };
+
+  // ============================================================
+  // PRESS ENTER TO SEND
+  // ============================================================
+
   const handleKeyDown = (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -164,25 +201,116 @@ function Chat() {
     }
   };
 
-  // Refresh this lobby's history.
-  const refreshHistory = () => {
-    loadChatHistory();
-  };
+  // ============================================================
+  // CLEAR CHAT - SCREEN ONLY
+  // ============================================================
 
-  // Clear messages from the screen only.
   const clearChat = () => {
-    if (!messages.length) return;
+    if (
+      messages.length === 0 ||
+      loading ||
+      deleting ||
+      voiceStatus !== "idle"
+    ) {
+      return;
+    }
 
     const confirmed = window.confirm(
-      `Clear the ${languageName} conversation from this screen? Saved database history will not be deleted.`
+      "Are you sure you want to clear the messages from this screen? Your saved chat history will remain in the database."
     );
 
-    if (confirmed) {
-      setMessages([]);
+    if (!confirmed) return;
+
+    // Clear only the current screen.
+    // Database records are NOT deleted.
+    setMessages([]);
+    setInput("");
+  };
+
+  // ============================================================
+  // REFRESH HISTORY
+  // ============================================================
+
+  const refreshHistory = () => {
+    if (
+      !deleting &&
+      !loading &&
+      voiceStatus === "idle"
+    ) {
+      loadChatHistory();
     }
   };
 
-  // Navigate back to language selection.
+  // ============================================================
+  // DELETE ALL - PERMANENT DATABASE DELETION
+  // ============================================================
+
+  const deleteAll = async () => {
+    if (
+      deleting ||
+      loading ||
+      voiceStatus !== "idle"
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete ALL your conversations in English, Kannada, and Tulu? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+
+      // Invalidate any history request already in progress.
+      historyRequestId.current += 1;
+
+      const response = await fetch(
+        `${API_URL}/history/${encodeURIComponent(userId)}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.detail ||
+          data.message ||
+          "Failed to delete chat history."
+        );
+      }
+
+      // Clear current screen after successful deletion.
+      setMessages([]);
+      setInput("");
+
+      // Prevent old requests from restoring deleted messages.
+      historyRequestId.current += 1;
+
+      alert(
+        `All conversations permanently deleted. ${data.deleted_count ?? 0} records removed.`
+      );
+
+    } catch (error) {
+      console.error("Delete chat history error:", error);
+
+      alert(
+        error.message ||
+        "Unable to delete chat history. Please check whether the backend is running."
+      );
+
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // ============================================================
+  // BACK TO LANGUAGE SELECTION
+  // ============================================================
+
   const goBack = () => {
     navigate("/language");
   };
@@ -210,9 +338,9 @@ function Chat() {
       }}
     >
       <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
+
         {/* Header */}
         <header style={{ marginBottom: "26px" }}>
-          {/* Back button */}
           <button
             type="button"
             onClick={goBack}
@@ -289,6 +417,7 @@ function Chat() {
             boxShadow: "0 20px 60px rgba(0,0,0,0.25)",
           }}
         >
+
           {/* Toolbar */}
           <div
             style={{
@@ -305,6 +434,7 @@ function Chat() {
               <h2 style={{ margin: "0 0 5px", color: "#ffffff" }}>
                 {languageName} Conversation
               </h2>
+
               <p
                 style={{
                   margin: 0,
@@ -316,34 +446,111 @@ function Chat() {
               </p>
             </div>
 
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {/* Three separate buttons */}
+            <div
+              style={{
+                display: "flex",
+                gap: "8px",
+                flexWrap: "wrap",
+              }}
+            >
+              {/* Refresh Button */}
               <button
                 type="button"
                 onClick={refreshHistory}
-                disabled={historyLoading}
+                disabled={
+                  historyLoading ||
+                  deleting ||
+                  loading ||
+                  voiceStatus !== "idle"
+                }
                 style={{
                   ...buttonStyle,
-                  opacity: historyLoading ? 0.6 : 1,
+                  opacity:
+                    historyLoading ||
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? 0.5
+                      : 1,
+                  cursor:
+                    historyLoading ||
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? "not-allowed"
+                      : "pointer",
                 }}
               >
                 {historyLoading ? "Refreshing..." : "↻ Refresh"}
               </button>
 
+              {/* Clear Chat Button - Screen Only */}
               <button
                 type="button"
                 onClick={clearChat}
-                disabled={!messages.length || loading}
+                disabled={
+                  messages.length === 0 ||
+                  deleting ||
+                  loading ||
+                  voiceStatus !== "idle"
+                }
                 style={{
                   ...buttonStyle,
-                  opacity: !messages.length || loading ? 0.5 : 1,
+                  background: "#374151",
+                  border: "1px solid #64748b",
+                  opacity:
+                    messages.length === 0 ||
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? 0.5
+                      : 1,
+                  cursor:
+                    messages.length === 0 ||
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? "not-allowed"
+                      : "pointer",
                 }}
               >
                 Clear Chat
               </button>
+
+              {/* Delete All Button - Permanent */}
+              <button
+                type="button"
+                onClick={deleteAll}
+                disabled={
+                  deleting ||
+                  loading ||
+                  voiceStatus !== "idle"
+                }
+                style={{
+                  ...buttonStyle,
+                  background: "#8b2635",
+                  border: "1px solid #b43b4b",
+                  opacity:
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? 0.5
+                      : 1,
+                  cursor:
+                    deleting ||
+                    loading ||
+                    voiceStatus !== "idle"
+                      ? "not-allowed"
+                      : "pointer",
+                }}
+              >
+                {deleting ? "Deleting..." : "Delete All"}
+              </button>
             </div>
           </div>
 
-          {/* Messages */}
+          {/* Messages and Voice Screen */}
           <div
             style={{
               minHeight: "320px",
@@ -353,11 +560,110 @@ function Chat() {
               background: "#0f1220",
             }}
           >
-            {historyLoading && messages.length === 0 ? (
+            {voiceStatus !== "idle" ? (
+
+              /* Voice Listening Screen */
+              <div
+                style={{
+                  minHeight: "320px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  textAlign: "center",
+                  gap: "18px",
+                }}
+              >
+                <style>
+                  {`
+                    @keyframes voicePulse {
+                      0% {
+                        transform: scale(1);
+                        box-shadow: 0 0 0 0 rgba(59,130,246,0.35);
+                      }
+                      50% {
+                        transform: scale(1.06);
+                        box-shadow: 0 0 0 18px rgba(59,130,246,0.04);
+                      }
+                      100% {
+                        transform: scale(1);
+                        box-shadow: 0 0 0 0 rgba(59,130,246,0);
+                      }
+                    }
+
+                    @keyframes voiceGlow {
+                      0%, 100% { opacity: 0.7; }
+                      50% { opacity: 1; }
+                    }
+                  `}
+                </style>
+
+                <div
+                  style={{
+                    width: "126px",
+                    height: "126px",
+                    borderRadius: "50%",
+                    padding: "3px",
+                    background:
+                      "linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed)",
+                    display: "grid",
+                    placeItems: "center",
+                    animation:
+                      voiceStatus === "recording"
+                        ? "voicePulse 1.8s infinite"
+                        : "voiceGlow 1.5s infinite",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "116px",
+                      height: "116px",
+                      borderRadius: "50%",
+                      background: "#111827",
+                      display: "grid",
+                      placeItems: "center",
+                      color: "#dbeafe",
+                      fontSize: "48px",
+                    }}
+                  >
+                    🎙
+                  </div>
+                </div>
+
+                <h3
+                  style={{
+                    color: "#ffffff",
+                    margin: 0,
+                    fontSize: "20px",
+                  }}
+                >
+                  {voiceStatus === "recording"
+                    ? "Listening..."
+                    : "Processing your voice..."}
+                </h3>
+
+                <p
+                  style={{
+                    color: "#aab3c8",
+                    fontSize: "14px",
+                    margin: 0,
+                  }}
+                >
+                  {voiceStatus === "recording"
+                    ? `Speak in ${languageName}. Click Stop when you finish.`
+                    : "Please wait while your voice is being processed."}
+                </p>
+              </div>
+
+            ) : historyLoading && messages.length === 0 ? (
+
               <p style={{ textAlign: "center", color: "#cbd5e1" }}>
                 Loading {languageName} conversations...
               </p>
+
             ) : messages.length === 0 ? (
+
+              /* Welcome Screen */
               <div
                 style={{
                   minHeight: "275px",
@@ -375,7 +681,8 @@ function Chat() {
                     display: "grid",
                     placeItems: "center",
                     borderRadius: "18px",
-                    background: "linear-gradient(135deg,#7c3aed,#4f46e5)",
+                    background:
+                      "linear-gradient(135deg,#7c3aed,#4f46e5)",
                     fontSize: "26px",
                     marginBottom: "18px",
                   }}
@@ -399,7 +706,10 @@ function Chat() {
                   will be displayed in this lobby.
                 </p>
               </div>
+
             ) : (
+
+              /* Chat Messages */
               messages.map((message, index) => {
                 const isUser = message.sender === "user";
 
@@ -465,7 +775,7 @@ function Chat() {
             )}
           </div>
 
-          {/* Input area */}
+          {/* Input Area */}
           <div
             style={{
               padding: "18px 20px",
@@ -487,7 +797,7 @@ function Chat() {
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={`Type your message in ${languageName}...`}
-                disabled={loading}
+                disabled={loading || deleting || voiceStatus !== "idle"}
                 aria-label="Type your message"
                 style={{
                   flex: "1 1 220px",
@@ -506,7 +816,12 @@ function Chat() {
               <button
                 type="button"
                 onClick={sendMessage}
-                disabled={loading || !input.trim()}
+                disabled={
+                  loading ||
+                  deleting ||
+                  !input.trim() ||
+                  voiceStatus !== "idle"
+                }
                 style={{
                   padding: "12px 22px",
                   borderRadius: "11px",
@@ -515,8 +830,11 @@ function Chat() {
                   color: "#ffffff",
                   fontWeight: 700,
                   cursor:
-                    loading || !input.trim() ? "not-allowed" : "pointer",
-                  opacity: loading || !input.trim() ? 0.6 : 1,
+                    loading || deleting || !input.trim()
+                      ? "not-allowed"
+                      : "pointer",
+                  opacity:
+                    loading || deleting || !input.trim() ? 0.6 : 1,
                 }}
               >
                 {loading ? "Sending..." : "Send ➤"}
@@ -526,7 +844,8 @@ function Chat() {
                 userId={userId}
                 language={selectedLanguage}
                 onVoiceResult={handleVoiceResult}
-                disabled={loading}
+                onVoiceStateChange={handleVoiceStateChange}
+                disabled={loading || deleting}
               />
             </div>
 

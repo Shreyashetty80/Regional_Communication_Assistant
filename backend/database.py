@@ -94,3 +94,17 @@ def get_chat_history(user_id, language=None):
         }
         for row in rows
     ]
+
+
+def delete_chat_history(user_id):
+    """
+    Permanently delete all chat history for the given user
+    across English, Kannada, and Tulu.
+    """
+    with get_connection() as connection:
+        cursor = connection.execute("""
+            DELETE FROM chat_history
+            WHERE user_id = ?
+        """, (user_id,))
+
+        return cursor.rowcount
